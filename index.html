@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>БеруНиже — Рабочие промокоды и скидки</title>
+  <style>
+    /* ==========================================================================
+       СКАНДИНАВСКАЯ ЗИМНЯЯ ПАЛИТРА
+       Глубокий хвойно-сланцевый фон, морозные карточки, ягодный красный и изумруд
+       ========================================================================== */
+    :root {
+      --bg-top: #0c1715;
+      --bg-bottom: #122421;
+      --card-bg: rgba(20, 36, 34, 0.88);
+      --card-border: rgba(235, 248, 245, 0.09);
+      --card-border-hover: rgba(125, 206, 235, 0.28);
+
+      --text-primary: #f1f7f6;
+      --text-secondary: #9bb3ae;
+      --text-muted: #6c8580;
+
+      --emerald: #1f9365;
+      --emerald-hover: #26ab76;
+      --berry: #d4384e;
+      --berry-soft: rgba(212, 56, 78, 0.16);
+      --ice: #7dceeb;
+      --ice-soft: rgba(125, 206, 235, 0.14);
+
+      --surface-input: rgba(11, 22, 20, 0.78);
+      --surface-chip: rgba(20, 36, 34, 0.86);
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --radius-pill: 9999px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      min-height: 100%;
+      background-color: var(--bg-top);
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse 90% 42% at 50% -6%, rgba(125, 206, 235, 0.12), transparent 72%),
+        linear-gradient(180deg, var(--bg-top) 0%, #0f1e1b 50%, var(--bg-bottom) 100%);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Фоновый холст со снежинками */
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* ==========================================================================
+       ТОНКАЯ НОВОГОДНЯЯ ГИРЛЯНДА ПО ВЕРХНЕМУ КРАЮ
+       Холодно-белый, ледяной голубой, изумрудный и ягодно-красный
+       ========================================================================== */
+    .garland-wrap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 26px;
+      pointer-events: none;
+      z-index: 30;
+      overflow: hidden;
+    }
+
+    .garland-svg {
+      width: 100%;
+      height: 26px;
+      display: block;
+    }
+
+    .bulb {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: bulbBreath 4.4s ease-in-out infinite;
+    }
+
+    .bulb-white { fill: #eef8fc; animation-delay: 0s; }
+    .bulb-ice { fill: #7dceeb; animation-delay: 1.1s; }
+    .bulb-emerald { fill: #26ab76; animation-delay: 2.2s; }
+    .bulb-berry { fill: #d4384e; animation-delay: 3.3s; }
+
+    @keyframes bulbBreath {
+      0%, 100% { opacity: 0.4; }
+      50% { opacity: 0.95; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bulb {
+        animation: none;
+        opacity: 0.72;
+      }
+    }
+
+    /* ==========================================================================
+       ОСНОВНОЙ КОНТЕЙНЕР (MOBILE-FIRST ДО 640PX)
+       ========================================================================== */
+    .app-container {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 26px 16px 28px;
+    }
+
+    /* ==========================================================================
+       ШАПКА И ТАЙМЕР ДО 1 ЯНВАРЯ
+       ========================================================================== */
+    .header {
+      margin-bottom: 14px;
+    }
+
+    .brand-title {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      line-height: 1.15;
+    }
+
+    .brand-subtitle {
+      margin-top: 4px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    .countdown-bar {
+      margin-top: 12px;
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 7px 12px;
+      background-color: rgba(20, 36, 34, 0.76);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .countdown-icon {
+      display: inline-flex;
+      color: var(--ice);
+    }
+
+    .countdown-time {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: 0.02em;
+    }
+
+    /* ==========================================================================
+       ПОИСК И ФИЛЬТРЫ
+       ========================================================================== */
+    .controls {
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      margin: 0 -16px 10px;
+      padding: 10px 16px 10px;
+      background: linear-gradient(180deg, rgba(12, 23, 21, 0.94) 78%, rgba(12, 23, 21, 0));
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      color: var(--text-muted);
+      display: flex;
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 40px 0 40px;
+      background-color: var(--surface-input);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--ice);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      width: 32px;
+      height: 32px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .search-clear.visible {
+      display: flex;
+    }
+
+    .search-clear:hover {
+      background-color: rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+    }
+
+    .filters-scroll {
+      margin: 0 -16px;
+      padding: 0 16px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .filters-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filters-list {
+      display: flex;
+      gap: 8px;
+      width: max-content;
+    }
+
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 14px;
+      background-color: var(--surface-chip);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-pill);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .filter-chip:hover {
+      border-color: var(--card-border-hover);
+      color: var(--text-primary);
+    }
+
+    .filter-chip.active {
+      background-color: var(--emerald);
+      border-color: var(--emerald);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .chip-counter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: var(--radius-pill);
+      background-color: rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .filter-chip.active .chip-counter {
+      background-color: rgba(255, 255, 255, 0.22);
+    }
+
+    /* ==========================================================================
+       ПЛАШКА TELEGRAM (ОТОБРАЖАЕТСЯ ТОЛЬКО ЕСЛИ ЗАПОЛНЕН CONFIG.telegramUrl)
+       ========================================================================== */
+    .tg-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      padding: 12px 14px;
+      background-color: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      text-decoration: none;
+      color: var(--text-primary);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: border-color 0.15s ease;
+    }
+
+    .tg-banner.visible {
+      display: flex;
+    }
+
+    .tg-banner:hover {
+      border-color: var(--card-border-hover);
+    }
+
+    .tg-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .tg-icon {
+      flex-shrink: 0;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--ice-soft);
+      border-radius: var(--radius-sm);
+      color: var(--ice);
+    }
+
+    .tg-text-group {
+      min-width: 0;
+    }
+
+    .tg-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .tg-subtitle {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .tg-open {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ice);
+    }
+
+    /* ==========================================================================
+       КАРТОЧКИ ПРОМОКОДОВ
+       ========================================================================== */
+    .cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: border-color 0.15s ease;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 8px;
+      min-width: 0;
+    }
+
+    .service-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .cat-tag {
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background-color: rgba(255, 255, 255, 0.06);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .fav-btn {
+      width: 36px;
+      height: 36px;
+      margin: -6px -6px -6px 0;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .fav-btn:hover {
+      background-color: rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+    }
+
+    .fav-btn.saved {
+      color: var(--berry);
+      background-color: var(--berry-soft);
+    }
+
+    .card-body {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 7px;
+    }
+
+    .badge-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .discount-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      background-color: var(--berry);
+      color: #ffffff;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .expires-text {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+    }
+
+    .card-details {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    /* Кнопки действий */
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .btn-copy {
+      flex: 1;
+      min-width: 0;
+      height: 44px;
+      padding: 0 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      background-color: rgba(11, 22, 20, 0.68);
+      border: 1px dashed rgba(125, 206, 235, 0.4);
+      border-radius: var(--radius-md);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-copy span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .btn-copy:hover {
+      background-color: rgba(125, 206, 235, 0.1);
+      border-color: var(--ice);
+    }
+
+    .btn-copy.copied {
+      background-color: rgba(31, 147, 101, 0.2);
+      border-style: solid;
+      border-color: var(--emerald-hover);
+      color: #6ee7b7;
+      font-family: inherit;
+      letter-spacing: 0;
+    }
+
+    .btn-link {
+      height: 44px;
+      padding: 0 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background-color: var(--emerald);
+      border: none;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: #ffffff;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-link:hover {
+      background-color: var(--emerald-hover);
+    }
+
+    .btn-link--full {
+      width: 100%;
+    }
+
+    .card-erid {
+      padding-top: 8px;
+      border-top: 1px solid var(--card-border);
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--text-muted);
+      word-break: break-word;
+    }
+
+    /* ==========================================================================
+       ПУСТОЕ СОСТОЯНИЕ
+       ========================================================================== */
+    .empty-state {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 40px 20px;
+      background-color: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      gap: 10px;
+    }
+
+    .empty-state.visible {
+      display: flex;
+    }
+
+    .empty-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .empty-desc {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      max-width: 300px;
+    }
+
+    .btn-reset {
+      margin-top: 6px;
+      height: 40px;
+      padding: 0 18px;
+      background-color: var(--emerald);
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    .btn-reset:hover {
+      background-color: var(--emerald-hover);
+    }
+
+    /* ==========================================================================
+       ВСПЛЫВАЮЩЕЕ УВЕДОМЛЕНИЕ (TOAST)
+       ========================================================================== */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(16px);
+      max-width: calc(100% - 32px);
+      padding: 11px 16px;
+      background-color: #192d2a;
+      border: 1px solid rgba(125, 206, 235, 0.28);
+      color: var(--text-primary);
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <!-- Оптимизированный фон с кристаллическими снежинками -->
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+  <!-- Тонкая новогодняя гирлянда в самом верху экрана -->
+  <div class="garland-wrap" aria-hidden="true">
+    <svg class="garland-svg" viewBox="0 0 640 26" preserveAspectRatio="none">
+      <path d="M0,4 Q40,15 80,6 T160,6 T240,6 T320,6 T400,6 T480,6 T560,6 T640,4" fill="none" stroke="rgba(235,248,245,0.16)" stroke-width="1.2"/>
+      <circle class="bulb bulb-white" cx="40" cy="10.5" r="3"/>
+      <circle class="bulb bulb-ice" cx="120" cy="10.5" r="3"/>
+      <circle class="bulb bulb-emerald" cx="200" cy="10.5" r="3"/>
+      <circle class="bulb bulb-berry" cx="280" cy="10.5" r="3"/>
+      <circle class="bulb bulb-white" cx="360" cy="10.5" r="3"/>
+      <circle class="bulb bulb-ice" cx="440" cy="10.5" r="3"/>
+      <circle class="bulb bulb-emerald" cx="520" cy="10.5" r="3"/>
+      <circle class="bulb bulb-berry" cx="600" cy="10.5" r="3"/>
+    </svg>
+  </div>
+
+  <div class="app-container">
+    <!-- Шапка -->
+    <header class="header">
+      <h1 id="siteName" class="brand-title">БеруНиже</h1>
+      <p class="brand-subtitle">Рабочие промокоды и скидки</p>
+
+      <!-- Живой обратный отсчёт до ближайшего 1 января -->
+      <div class="countdown-bar" aria-live="off">
+        <span class="countdown-icon" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+        </span>
+        <span id="countdownLabel">До 1 января:</span>
+        <span id="countdownTime" class="countdown-time">-- : -- : -- : --</span>
+      </div>
+    </header>
+
+    <!-- Поиск и фильтры -->
+    <section class="controls" aria-label="Поиск и категории">
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </span>
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="Поиск сервиса или скидки..."
+          autocomplete="off"
+          aria-label="Поиск промокодов"
+        >
+        <button type="button" id="searchClearBtn" class="search-clear" aria-label="Очистить поиск">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="filters-scroll" aria-label="Категории промокодов">
+        <div id="filtersList" class="filters-list"></div>
+      </nav>
+    </section>
+
+    <!-- Плашка Telegram (показывается только при заполненном CONFIG.telegramUrl) -->
+    <a id="tgBanner" href="#" class="tg-banner" target="_blank" rel="noopener noreferrer">
+      <div class="tg-left">
+        <span class="tg-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </span>
+        <div class="tg-text-group">
+          <div id="tgTitle" class="tg-title"></div>
+          <div id="tgSubtitle" class="tg-subtitle"></div>
+        </div>
+      </div>
+      <span class="tg-open">
+        <span>Открыть</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </span>
+    </a>
+
+    <!-- Основной список карточек -->
+    <main>
+      <div id="cardsList" class="cards-list"></div>
+
+      <!-- Пустое состояние -->
+      <div id="emptyState" class="empty-state">
+        <div id="emptyTitle" class="empty-title">Ничего не найдено</div>
+        <p id="emptyDesc" class="empty-desc">Попробуйте изменить запрос или выбрать другую категорию.</p>
+        <button type="button" id="resetFiltersBtn" class="btn-reset">Сбросить фильтры</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Всплывающее уведомление -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ==========================================================================
+       1. НАСТРОЙКИ САЙТА
+       ========================================================================== */
+    const CONFIG = {
+      siteName: 'БеруНиже',
+      telegramUrl: '', // вставьте ссылку на Telegram-канал, чтобы показать плашку над списком
+      telegramTitle: 'Свежие промокоды в Telegram',
+      telegramSubtitle: 'Новые скидки выходят каждый день'
+    };
+
+    /* ==========================================================================
+       2. СПИСОК ПРОМОКОДОВ
+       Доступные категории: 'Еда', 'Продукты', 'Кино', 'Маркет'
+       - code: промокод (если акция по ссылке без кода — оставьте '')
+       - erid: строка маркировки рекламы из партнёрки (если не требуется — оставьте '')
+       ========================================================================== */
+    const PROMOCODES = [
+      {
+        id: 'samokat-1',
+        service: 'Самокат',
+        category: 'Продукты',
+        badge: '−300 ₽',
+        title: 'Скидка на первый заказ продуктов',
+        details: 'Действует при сумме корзины от 1 000 ₽. Доставка от 15 минут.',
+        code: 'SAMOKAT300',
+        url: 'https://samokat.ru/',
+        erid: '',
+        expires: 'До конца месяца'
+      },
+      {
+        id: 'eda-1',
+        service: 'Яндекс Еда',
+        category: 'Еда',
+        badge: '−20%',
+        title: 'Скидка на первый заказ из ресторанов',
+        details: 'На заказы от 900 ₽ в приложении для новых пользователей.',
+        code: 'EDA20',
+        url: 'https://eda.yandex.ru/',
+        erid: '',
+        expires: 'До конца месяца'
+      },
+      {
+        id: '5ka-1',
+        service: 'Пятёрочка Доставка',
+        category: 'Продукты',
+        badge: '−25%',
+        title: 'Скидка на первую доставку продуктов',
+        details: 'От 1 200 ₽, не суммируется с товарами по финальной цене.',
+        code: 'DOSTAVKA25',
+        url: 'https://5ka.ru/',
+        erid: '',
+        expires: 'До конца месяца'
+      },
+      {
+        id: 'kinopoisk-1',
+        service: 'Кинопоиск',
+        category: 'Кино',
+        badge: '45 дней за 0 ₽',
+        title: 'Подписка на фильмы и сериалы бесплатно',
+        details: 'Для новых аккаунтов. Можно отключить продление в любой момент.',
+        code: '',
+        url: 'https://www.kinopoisk.ru/',
+        erid: '',
+        expires: 'Постоянная акция'
+      },
+      {
+        id: 'magnit-1',
+        service: 'Магнит Доставка',
+        category: 'Продукты',
+        badge: '−20%',
+        title: 'Экспресс-доставка продуктов и косметики',
+        details: 'На первый заказ от 1 000 ₽ с бесплатной доставкой.',
+        code: 'MAGNIT20',
+        url: 'https://magnit.ru/',
+        erid: '',
+        expires: 'До конца месяца'
+      },
+      {
+        id: 'market-1',
+        service: 'Яндекс Маркет',
+        category: 'Маркет',
+        badge: '−500 ₽',
+        title: 'Скидка на товары для дома и электронику',
+        details: 'При заказе от 2 500 ₽ в мобильном приложении для новых клиентов.',
+        code: 'MARKET500',
+        url: 'https://market.yandex.ru/',
+        erid: '',
+        expires: 'До конца месяца'
+      }
+    ];
+
+    /* ==========================================================================
+       СОСТОЯНИЕ И ХРАНИЛИЩЕ
+       ========================================================================== */
+    const FAV_KEY = 'berunizhe_favs_v3';
+    const FILTER_TABS = ['Все', 'Еда', 'Продукты', 'Кино', 'Маркет', 'Избранное'];
+
+    const state = {
+      activeFilter: 'Все',
+      query: '',
+      favorites: loadFavorites()
+    };
+
+    let toastTimer = null;
+    let searchDebounceTimer = null;
+
+    function loadFavorites() {
+      try {
+        const raw = localStorage.getItem(FAV_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveFavorites() {
+      try {
+        localStorage.setItem(FAV_KEY, JSON.stringify(state.favorites));
+      } catch (e) {
+        // Игнорируем в приватном режиме
+      }
+    }
+
+    function escapeHtml(val) {
+      return String(val)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(text) {
+      const el = document.getElementById('toast');
+      el.textContent = text;
+      el.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function copyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (e) {
+        ok = false;
+      }
+      document.body.removeChild(ta);
+
+      if (!ok && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+    }
+
+    /* Лаконичные inline SVG-иконки (без эмодзи) */
+    const ICONS = {
+      heartOutline: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>',
+      heartFilled: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>',
+      copy: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>',
+      check: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>',
+      external: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>'
+    };
+
+    const els = {
+      siteName: document.getElementById('siteName'),
+      countdownLabel: document.getElementById('countdownLabel'),
+      countdownTime: document.getElementById('countdownTime'),
+      searchInput: document.getElementById('searchInput'),
+      searchClearBtn: document.getElementById('searchClearBtn'),
+      filtersList: document.getElementById('filtersList'),
+      tgBanner: document.getElementById('tgBanner'),
+      tgTitle: document.getElementById('tgTitle'),
+      tgSubtitle: document.getElementById('tgSubtitle'),
+      cardsList: document.getElementById('cardsList'),
+      emptyState: document.getElementById('emptyState'),
+      emptyTitle: document.getElementById('emptyTitle'),
+      emptyDesc: document.getElementById('emptyDesc'),
+      resetFiltersBtn: document.getElementById('resetFiltersBtn')
+    };
+
+    function applyConfig() {
+      const name = (CONFIG.siteName || 'БеруНиже').trim();
+      document.title = `${name} — Рабочие промокоды и скидки`;
+      els.siteName.textContent = name;
+
+      const tgUrl = (CONFIG.telegramUrl || '').trim();
+      if (tgUrl) {
+        els.tgBanner.href = tgUrl;
+        els.tgTitle.textContent = CONFIG.telegramTitle || 'Наш Telegram-канал';
+        els.tgSubtitle.textContent = CONFIG.telegramSubtitle || '';
+        els.tgBanner.classList.add('visible');
+      } else {
+        els.tgBanner.classList.remove('visible');
+      }
+    }
+
+    /* ==========================================================================
+       ЖИВОЙ ОБРАТНЫЙ ОТСЧЁТ ДО БЛИЖАЙШЕГО 1 ЯНВАРЯ (ДД : ЧЧ : ММ : СС)
+       ========================================================================== */
+    function updateCountdown() {
+      const now = new Date();
+      if (now.getMonth() === 0 && now.getDate() === 1) {
+        els.countdownLabel.textContent = 'С Новым годом!';
+        els.countdownTime.textContent = '00 : 00 : 00 : 00';
+        return;
+      }
+
+      const target = new Date(now.getFullYear() + 1, 0, 1, 0, 0, 0);
+      const diff = Math.max(0, target - now);
+
+      const days = Math.floor(diff / 86400000);
+      const hours = Math.floor((diff % 86400000) / 3600000);
+      const mins = Math.floor((diff % 3600000) / 60000);
+      const secs = Math.floor((diff % 60000) / 1000);
+
+      const pad = (n) => String(n).padStart(2, '0');
+      els.countdownLabel.textContent = 'До 1 января:';
+      els.countdownTime.textContent = `${pad(days)}д : ${pad(hours)}ч : ${pad(mins)}м : ${pad(secs)}с`;
+    }
+
+    /* ==========================================================================
+       ФИЛЬТРЫ И ОТРИСОВКА КАРТОЧЕК ЧЕРЕЗ DOCUMENTFRAGMENT
+       ========================================================================== */
+    function getSavedCount() {
+      return state.favorites.filter((id) => PROMOCODES.some((item) => item.id === id)).length;
+    }
+
+    function renderFilters() {
+      const favCount = getSavedCount();
+      const frag = document.createDocumentFragment();
+
+      FILTER_TABS.forEach((tab) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `filter-chip${state.activeFilter === tab ? ' active' : ''}`;
+        btn.dataset.filter = tab;
+        btn.textContent = tab;
+
+        if (tab === 'Избранное') {
+          const badge = document.createElement('span');
+          badge.className = 'chip-counter';
+          badge.textContent = String(favCount);
+          btn.appendChild(badge);
+        }
+        frag.appendChild(btn);
+      });
+
+      els.filtersList.innerHTML = '';
+      els.filtersList.appendChild(frag);
+    }
+
+    function getFilteredPromos() {
+      const q = state.query.trim().toLowerCase();
+      return PROMOCODES.filter((item) => {
+        if (state.activeFilter === 'Избранное') {
+          if (!state.favorites.includes(item.id)) return false;
+        } else if (state.activeFilter !== 'Все' && item.category !== state.activeFilter) {
+          return false;
+        }
+
+        if (q) {
+          const haystack = `${item.service} ${item.title} ${item.details} ${item.category} ${item.code}`.toLowerCase();
+          return haystack.includes(q);
+        }
+        return true;
+      });
+    }
+
+    function renderCards() {
+      const items = getFilteredPromos();
+      els.cardsList.innerHTML = '';
+
+      if (items.length === 0) {
+        if (state.activeFilter === 'Избранное' && !state.query.trim()) {
+          els.emptyTitle.textContent = 'В избранном пока пусто';
+          els.emptyDesc.textContent = 'Нажмите на сердце в карточке, чтобы сохранить нужный промокод.';
+        } else {
+          els.emptyTitle.textContent = 'Ничего не найдено';
+          els.emptyDesc.textContent = 'Попробуйте изменить запрос или выбрать другую категорию.';
+        }
+        els.emptyState.classList.add('visible');
+        return;
+      }
+
+      els.emptyState.classList.remove('visible');
+      const frag = document.createDocumentFragment();
+
+      items.forEach((item) => {
+        const isSaved = state.favorites.includes(item.id);
+        const code = (item.code || '').trim();
+        const erid = (item.erid || '').trim();
+        const expires = (item.expires || '').trim();
+
+        const article = document.createElement('article');
+        article.className = 'card';
+
+        const copyBtnHtml = code
+          ? `<button type="button" class="btn-copy" data-action="copy" data-code="${escapeHtml(code)}" title="Скопировать ${escapeHtml(code)}">${ICONS.copy}<span>${escapeHtml(code)}</span></button>`
+          : '';
+
+        const linkClass = code ? 'btn-link' : 'btn-link btn-link--full';
+        const eridHtml = erid ? `<div class="card-erid">${escapeHtml(erid)}</div>` : '';
+        const expiresHtml = expires ? `<span class="expires-text">${escapeHtml(expires)}</span>` : '';
+
+        article.innerHTML = `
+          <div class="card-top">
+            <div class="card-meta">
+              <span class="service-name">${escapeHtml(item.service)}</span>
+              <span class="cat-tag">${escapeHtml(item.category)}</span>
+            </div>
+            <button
+              type="button"
+              class="fav-btn${isSaved ? ' saved' : ''}"
+              data-action="toggle-fav"
+              data-id="${escapeHtml(item.id)}"
+              aria-label="${isSaved ? 'Убрать из избранного' : 'Добавить в избранное'}"
+            >
+              ${isSaved ? ICONS.heartFilled : ICONS.heartOutline}
+            </button>
+          </div>
+          <div class="card-body">
+            <div class="badge-row">
+              <span class="discount-badge">${escapeHtml(item.badge)}</span>
+              ${expiresHtml}
+            </div>
+            <h2 class="card-title">${escapeHtml(item.title)}</h2>
+            <p class="card-details">${escapeHtml(item.details)}</p>
+          </div>
+          <div class="card-actions">
+            ${copyBtnHtml}
+            <a
+              href="${escapeHtml(item.url)}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="${linkClass}"
+              ${code ? `data-action="open-with-code" data-code="${escapeHtml(code)}"` : ''}
+            >
+              <span>Перейти</span>${ICONS.external}
+            </a>
+          </div>
+          ${eridHtml}
+        `;
+
+        frag.appendChild(article);
+      });
+
+      els.cardsList.appendChild(frag);
+    }
+
+    /* ==========================================================================
+       КРИСТАЛЛИЧЕСКИЕ ШЕСТИЛУЧЕВЫЕ СНЕЖИНКИ НА OFFSCREEN CANVAS (60 FPS)
+       ========================================================================== */
+    const snowEngine = (() => {
+      const canvas = document.getElementById('snowCanvas');
+      const ctx = canvas.getContext('2d');
+      let width = 0;
+      let height = 0;
+      let sprites = [];
+      let flakes = [];
+      let rafId = null;
+      let running = false;
+
+      /**
+       * Рисует один вариант шестилучевой кристаллической снежинки на скрытом canvas
+       */
+      function createSnowflakeSprite(variant) {
+        const size = 48;
+        const off = document.createElement('canvas');
+        off.width = size;
+        off.height = size;
+        const octx = off.getContext('2d');
+
+        const cx = size / 2;
+        const cy = size / 2;
+        const radius = size * 0.42;
+
+        octx.translate(cx, cy);
+        octx.strokeStyle = variant % 2 === 0 ? '#eaf7fc' : '#cce9f5';
+        octx.lineCap = 'round';
+        octx.lineJoin = 'round';
+
+        for (let i = 0; i < 6; i++) {
+          octx.save();
+          octx.rotate((Math.PI / 3) * i);
+
+          // Основной луч
+          octx.lineWidth = 1.5;
+          octx.beginPath();
+          octx.moveTo(0, 0);
+          octx.lineTo(0, -radius);
+          octx.stroke();
+
+          // Боковые веточки в зависимости от варианта кристалла
+          octx.lineWidth = 1.15;
+          if (variant === 0) {
+            // Двойные классические ветви
+            drawBranch(octx, -radius * 0.45, radius * 0.28, 0.6);
+            drawBranch(octx, -radius * 0.75, radius * 0.2, 0.58);
+          } else if (variant === 1) {
+            // Тройные тонкие ветви
+            drawBranch(octx, -radius * 0.35, radius * 0.24, 0.65);
+            drawBranch(octx, -radius * 0.62, radius * 0.22, 0.6);
+            drawBranch(octx, -radius * 0.84, radius * 0.14, 0.55);
+          } else if (variant === 2) {
+            // Кристалл с внутренним шестиугольником
+            drawBranch(octx, -radius * 0.58, radius * 0.26, 0.62);
+            octx.beginPath();
+            octx.moveTo(0, -radius * 0.34);
+            octx.lineTo(radius * 0.17, -radius * 0.24);
+            octx.stroke();
+          } else {
+            // Ажурная снежинка с короткими развилками на кончиках
+            drawBranch(octx, -radius * 0.5, radius * 0.25, 0.55);
+            drawBranch(octx, -radius * 0.82, radius * 0.16, 0.68);
+          }
+
+          octx.restore();
+        }
+
+        // Лёгкий центр кристалла
+        octx.fillStyle = '#ffffff';
+        octx.beginPath();
+        octx.arc(0, 0, 1.4, 0, Math.PI * 2);
+        octx.fill();
+
+        return off;
+      }
+
+      function drawBranch(octx, yPos, len, angle) {
+        octx.beginPath();
+        octx.moveTo(0, yPos);
+        octx.lineTo(-Math.sin(angle) * len, yPos - Math.cos(angle) * len);
+        octx.moveTo(0, yPos);
+        octx.lineTo(Math.sin(angle) * len, yPos - Math.cos(angle) * len);
+        octx.stroke();
+      }
+
+      function initSprites() {
+        sprites = [0, 1, 2, 3].map(createSnowflakeSprite);
+      }
+
+      function createFlakes() {
+        const isMobile = window.innerWidth < 640;
+        const count = isMobile ? 26 : 44;
+        flakes = Array.from({ length: count }, () => {
+          const depth = 0.45 + Math.random() * 0.85; // глубина для размера и скорости
+          return {
+            x: Math.random() * width,
+            y: Math.random() * height,
+            size: (11 + Math.random() * 14) * depth,
+            vy: (0.28 + Math.random() * 0.42) * depth,
+            swayPhase: Math.random() * Math.PI * 2,
+            swaySpeed: 0.008 + Math.random() * 0.012,
+            swayAmp: 0.25 + Math.random() * 0.45,
+            angle: Math.random() * Math.PI * 2,
+            spin: (Math.random() - 0.5) * 0.012,
+            alpha: 0.2 + Math.random() * 0.42,
+            spriteIdx: Math.floor(Math.random() * sprites.length)
+          };
+        });
+      }
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        createFlakes();
+      }
+
+      function tick() {
+        if (!running) return;
+        ctx.clearRect(0, 0, width, height);
+
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          f.swayPhase += f.swaySpeed;
+          f.y += f.vy;
+          f.x += Math.sin(f.swayPhase) * f.swayAmp;
+          f.angle += f.spin;
+
+          const margin = f.size;
+          if (f.y > height + margin) {
+            f.y = -margin;
+            f.x = Math.random() * width;
+          }
+          if (f.x > width + margin) f.x = -margin;
+          if (f.x < -margin) f.x = width + margin;
+
+          ctx.save();
+          ctx.globalAlpha = f.alpha;
+          ctx.translate(f.x, f.y);
+          ctx.rotate(f.angle);
+          ctx.drawImage(sprites[f.spriteIdx], -f.size / 2, -f.size / 2, f.size, f.size);
+          ctx.restore();
+        }
+
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function start() {
+        if (running) return;
+        if (!sprites.length) initSprites();
+        if (!width) resize();
+        running = true;
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function stop() {
+        running = false;
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }
+
+      window.addEventListener('resize', resize);
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          stop();
+        } else {
+          start();
+        }
+      });
+
+      return { start, stop };
+    })();
+
+    /* ==========================================================================
+       ОБРАБОТЧИКИ СОБЫТИЙ (ДЕЛЕГИРОВАНИЕ + DEBOUNCE)
+       ========================================================================== */
+    els.cardsList.addEventListener('click', (event) => {
+      const target = event.target.closest('[data-action]');
+      if (!target) return;
+
+      const action = target.dataset.action;
+
+      if (action === 'toggle-fav') {
+        const id = target.dataset.id;
+        const idx = state.favorites.indexOf(id);
+        if (idx === -1) {
+          state.favorites.push(id);
+          showToast('Добавлено в избранное');
+        } else {
+          state.favorites.splice(idx, 1);
+          showToast('Удалено из избранного');
+        }
+        saveFavorites();
+        renderFilters();
+        renderCards();
+        return;
+      }
+
+      if (action === 'copy') {
+        const code = target.dataset.code;
+        copyText(code);
+        target.classList.add('copied');
+        target.innerHTML = `${ICONS.check}<span>Скопировано</span>`;
+        showToast(`Промокод ${code} скопирован`);
+
+        setTimeout(() => {
+          if (document.body.contains(target)) {
+            target.classList.remove('copied');
+            target.innerHTML = `${ICONS.copy}<span>${escapeHtml(code)}</span>`;
+          }
+        }, 2000);
+        return;
+      }
+
+      if (action === 'open-with-code') {
+        const code = target.dataset.code;
+        copyText(code);
+        showToast(`Промокод ${code} скопирован`);
+      }
+    });
+
+    els.filtersList.addEventListener('click', (event) => {
+      const chip = event.target.closest('.filter-chip');
+      if (!chip) return;
+      state.activeFilter = chip.dataset.filter;
+      renderFilters();
+      renderCards();
+    });
+
+    els.searchInput.addEventListener('input', (event) => {
+      const value = event.target.value;
+      els.searchClearBtn.classList.toggle('visible', value.length > 0);
+      if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(() => {
+        state.query = value;
+        renderCards();
+      }, 160);
+    });
+
+    els.searchClearBtn.addEventListener('click', () => {
+      state.query = '';
+      els.searchInput.value = '';
+      els.searchClearBtn.classList.remove('visible');
+      els.searchInput.focus();
+      renderCards();
+    });
+
+    els.resetFiltersBtn.addEventListener('click', () => {
+      state.activeFilter = 'Все';
+      state.query = '';
+      els.searchInput.value = '';
+      els.searchClearBtn.classList.remove('visible');
+      renderFilters();
+      renderCards();
+    });
+
+    /* Запуск после загрузки страницы */
+    window.onload = function () {
+      applyConfig();
+      renderFilters();
+      renderCards();
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+      if (!document.hidden) {
+        snowEngine.start();
+      }
+    };
+  </script>
+</body>
+</html>
